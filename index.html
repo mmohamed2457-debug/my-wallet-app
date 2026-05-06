@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المصاريف الشخصية | النسخة الاحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================
+           التنسيقات الاحترافية (CSS Variables & Modern UI)
+           ========================================== */
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #4361ee;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --border-radius: 12px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            --bg-color: #121212;
+            --card-bg: #1e1e2f;
+            --text-color: #f5f5f5;
+            --primary-color: #5e72e4;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* الهيدر وزرار الدارك مود */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            font-weight: 700;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* كروت الإحصائيات (Dashboard) */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .card.full-width {
+            grid-column: span 2;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .card h4 {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .text-success {
+            color: var(--success-color);
+        }
+
+        .text-danger {
+            color: var(--danger-color);
+        }
+
+        /* نموذج الإدخال */
+        .form-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            outline: none;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        body.dark-theme input,
+        body.dark-theme select {
+            border-color: #444;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        /* الفلاتر والقائمة */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .filter-btns button {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid transparent;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-btns button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .transaction-item {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-right: 5px solid transparent;
+            transition: var(--transition);
+        }
+
+        .transaction-item:hover {
+            transform: scale(1.02);
+        }
+
+        .transaction-item.income {
+            border-right-color: var(--success-color);
+        }
+
+        .transaction-item.expense {
+            border-right-color: var(--danger-color);
+        }
+
+        .transaction-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .transaction-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .transaction-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #ffe3e3;
+            color: var(--danger-color);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .delete-btn {
+            background: #4a1c1c;
+            color: #ff6b6b;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h2>💰 محفظتي</h2>
+            <button id="themeToggleBtn" class="theme-btn">🌙 الوضع الليلي</button>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card full-width">
+                <h4>الرصيد الإجمالي</h4>
+                <h3 id="totalBalance">0 EGP</h3>
+            </div>
+            <div class="card">
+                <h4>الدخل <span style="font-size: 0.8em;">⬆️</span></h4>
+                <h3 id="totalIncome" class="text-success">0</h3>
+            </div>
+            <div class="card">
+                <h4>المصروفات <span style="font-size: 0.8em;">⬇️</span></h4>
+                <h3 id="totalExpense" class="text-danger">0</h3>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <input type="text" id="descInput" placeholder="وصف العملية (مثال: راتب، قهوة، فاتورة)">
+            <div class="input-group">
+                <input type="number" id="amountInput" placeholder="المبلغ">
+                <select id="typeInput">
+                    <option value="income">إيداع (+)</option>
+                    <option value="expense">سحب (-)</option>
+                </select>
+            </div>
+            <button id="addBtn" class="add-btn">إضافة العملية</button>
+        </div>
+
+        <div class="controls">
+            <div class="filter-btns">
+                <button id="showAllBtn" class="active">الكل</button>
+                <button id="showIncomeBtn">الدخل</button>
+                <button id="showExpenseBtn">المصروفات</button>
+            </div>
+            <button id="clearAllBtn" class="clear-btn">مسح السجلات 🗑️</button>
+        </div>
+
+        <ul id="transactionsList">
+        </ul>
+    </div>
+
+    <script>
+        // ==========================================
+        // Outline 2: Arrays - مصفوفة البيانات الرئيسية
+        // Outline 6: LocalStorage - جلب البيانات المحفوظة
+        // ==========================================
+        let transactions = JSON.parse(localStorage.getItem('transactionsData')) || [];
+
+        // متغير عالمي لحفظ حالة الفلتر الحالي
+        let currentFilter = 'all';
+
+        // ==========================================
+        // Outline 4: Event Listeners - دالة الإضافة
+        // ==========================================
+        document.getElementById('addBtn').addEventListener('click', function () {
+            let desc = document.getElementById('descInput').value.trim();
+            let amount = parseFloat(document.getElementById('amountInput').value);
+            let type = document.getElementById('typeInput').value;
+
+            // ==========================================
+            // Outline 9: Error Handling - التحقق من صحة البيانات
+            // ==========================================
+            try {
+                if (desc === "" || isNaN(amount) || amount <= 0) {
+                    throw "خطأ: يرجى إدخال وصف صحيح ومبلغ أكبر من الصفر!";
+                }
+
+                // ==========================================
+                // Outline 1: Objects - إنشاء كائن للعملية
+                // ==========================================
+                let newTransaction = {
+                    id: Date.now(),
+                    description: desc,
+                    amount: amount,
+                    type: type
+                };
+
+                // Outline 2: Array Methods (push)
+                transactions.push(newTransaction);
+
+                // حفظ البيانات
+                localStorage.setItem('transactionsData', JSON.stringify(transactions));
+
+                // تصفير الخانات
+                document.getElementById('descInput').value = "";
+                document.getElementById('amountInput').value = "";
+
+                // تحديث الواجهة
+                updateUI();
+
+            } catch (error) {
+                alert(error); // Outline 10: User Feedback
+            }
+        });
+
+        // ==========================================
+        // Outline 3 & 10: DOM Manipulation & Dynamic UI
+        // دالة تحديث الشاشة الرئيسية (تحديث الأرقام والقائمة)
+        // ==========================================
+        function updateUI() {
+            let list = document.getElementById('transactionsList');
+            list.innerHTML = ""; // تنظيف القائمة
+
+            // Outline 2: Array Methods (reduce) - حساب الإحصائيات (دخل، مصروف، رصيد)
+            let income = transactions.reduce((sum, t) => t.type === 'income' ? sum + t.amount : sum, 0);
+            let expense = transactions.reduce((sum, t) => t.type === 'expense' ? sum + t.amount : sum, 0);
+            let total = income - expense;
+
+            // عرض الإحصائيات بتنسيق الأرقام الاحترافي (إضافة فاصلة الآلاف)
+            document.getElementById('totalBalance').innerText = total.toLocaleString('ar-EG') + " EGP";
+            document.getElementById('totalIncome').innerText = income.toLocaleString('ar-EG');
+            document.getElementById('totalExpense').innerText = expense.toLocaleString('ar-EG');
+
+            // ==========================================
+            // ميزة الفلترة (تطبيق الفلتر على المصفوفة قبل العرض)
+            // ==========================================
+            let filteredTransactions = transactions;
+            if (currentFilter !== 'all') {
+                // Outline 2: Array Methods (filter)
+                filteredTransactions = transactions.filter(t => t.type === currentFilter);
+            }
+
+            // Outline 2: Array Methods (forEach) - رسم الكروت
+            filteredTransactions.forEach(function (transaction) {
+                let li = document.createElement('li');
+                li.className = `transaction-item ${transaction.type}`; // إضافة كلاس حسب النوع للتنسيق
+
+                // تحديد علامة (+ أو -)
+                let sign = transaction.type === 'income' ? '+' : '-';
+                let amountClass = transaction.type === 'income' ? 'text-success' : 'text-danger';
+
+                // محتوى الكارت
+                li.innerHTML = `
+                    <div class="transaction-info">
+                        <span class="transaction-title">${transaction.description}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="transaction-amount ${amountClass}">${sign} ${transaction.amount.toLocaleString('ar-EG')}</span>
+                    </div>
+                `;
+
+                // زر الحذف
+                let deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerText = 'حذف';
+
+                deleteBtn.addEventListener('click', function () {
+                    deleteTransaction(transaction.id);
+                });
+
+                // تجميع العناصر
+                li.querySelector('div:last-child').appendChild(deleteBtn);
+                list.appendChild(li);
+            });
+        }
+
+        // ==========================================
+        // دالة الحذف
+        // ==========================================
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('transactionsData', JSON.stringify(transactions));
+            updateUI();
+        }
+
+        // ==========================================
+        // أحداث أزرار الفلترة وتحسين تجربة المستخدم (UI Feedback)
+        // ==========================================
+        const filterButtons = document.querySelectorAll('.filter-btns button');
+
+        function setActiveFilterBtn(clickedBtn) {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            clickedBtn.classList.add('active');
+        }
+
+        document.getElementById('showAllBtn').addEventListener('click', function () {
+            currentFilter = 'all'; setActiveFilterBtn(this); updateUI();
+        });
+        document.getElementById('showIncomeBtn').addEventListener('click', function () {
+            currentFilter = 'income'; setActiveFilterBtn(this); updateUI();
+        });
+        document.getElementById('showExpenseBtn').addEventListener('click', function () {
+            currentFilter = 'expense'; setActiveFilterBtn(this); updateUI();
+        });
+
+        // ==========================================
+        // ميزة مسح الكل
+        // ==========================================
+        document.getElementById('clearAllBtn').addEventListener('click', function () {
+            if (transactions.length > 0 && confirm("هل أنت متأكد من مسح جميع السجلات نهائياً؟")) {
+                transactions = [];
+                localStorage.removeItem('transactionsData');
+                updateUI();
+            }
+        });
+
+        // ==========================================
+        // ميزة الوضع الليلي (Dark Mode)
+        // ==========================================
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
+        if (isDarkMode) {
+            document.body.classList.add('dark-theme');
+            document.getElementById('themeToggleBtn').innerText = '☀️ الوضع النهاري';
+        }
+
+        document.getElementById('themeToggleBtn').addEventListener('click', function () {
+            document.body.classList.toggle('dark-theme');
+            let currentMode = document.body.classList.contains('dark-theme');
+            localStorage.setItem('darkMode', currentMode);
+
+            // تغيير نص الزرار
+            this.innerText = currentMode ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+        });
+
+        // استدعاء الدالة لبناء الشاشة عند أول تحميل
+        updateUI();
+
+    </script>
+</body>
+
+</html>
